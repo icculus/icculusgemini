@@ -1,0 +1,18 @@
+#!/bin/bash
+#-----------------------------------------------------------------------------
+#
+# IcculusGemini; a simple Gemini server written in Perl.
+#
+# Please see the file LICENSE.txt in the source's root directory.
+#
+#  This file written by Ryan C. Gordon.
+#
+#-----------------------------------------------------------------------------
+echo -n $'20 text/gemini\r\n'
+echo "# IcculusGemini"
+echo ""
+echo "This is IcculusGemini server $ICCULUSGEMINIVERSION"
+echo ""
+echo "=> https://github.com/icculus/icculusgemini/ IcculusGemini source code"
+echo ""
+

@@ -1,0 +1,13 @@
+[Unit]
+Description=IcculusGemini Service
+Requires=gemini.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/IcculusGemini_daemon.pl
+StandardInput=socket
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
