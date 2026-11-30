@@ -1,0 +1,36 @@
+#!/usr/bin/perl
+#-----------------------------------------------------------------------------
+#
+# IcculusGemini; a simple Gemini server written in Perl.
+#
+# Please see the file LICENSE.txt in the source's root directory.
+#
+#  This file written by Ryan C. Gordon.
+#
+#-----------------------------------------------------------------------------
+
+use strict;
+
+print("# Your fortune\n\n");
+
+my $fortune = '/fortune-binary-not-found';
+if ( -x '/usr/games/fortune' ) {
+    $fortune = '/usr/games/fortune';
+} elsif ( -x '/usr/bin/fortune' ) {
+    $fortune = '/usr/bin/fortune';
+}
+
+if (not open(FH, '-|', $fortune)) {
+    print("## No future!\n\nFailed to get your fortune: $!\n");
+} else {
+    while (<FH>) {
+        chomp;
+        print("> $_\n");
+    }
+}
+
+print("\n");
+
+close(FH);
+
+
