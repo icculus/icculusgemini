@@ -98,8 +98,7 @@ my $use_syslog = $daemonize;
 #     The rest is probably okay without you laying yer dirty mits on it.      #
 #-----------------------------------------------------------------------------#
 
-
-my $version = '0.0.2';
+my $version = '0.0.3';
 
 # This is the maximum size, in bytes, that a Gemini request can be. This is
 #  to prevent malicious Gemini clients from trying to fill all of system
@@ -322,9 +321,9 @@ sub gemini_mainline {
         reply_bad_request($socket_out, $syslog_text);  # tell the client, if they care.
         log_info($syslog_text);
     } else {
-        my $strippedstr = "$request_string";
-        $strippedstr =~ s/\r\n\Z//;
-        $syslog_text = "gemini request: \"$strippedstr\"\n";
+        my $stripped_request_string = "$request_string";
+        $stripped_request_string =~ s/\r\n\Z//;
+        $syslog_text = "gemini request: \"$stripped_request_string\"\n";
         $syslog_text =~ s/%/%%/g;
 
         log_info($syslog_text);
@@ -333,7 +332,7 @@ sub gemini_mainline {
             my $protocol = $1;
             my $host = $2;
             my $path = unescape_uri($3);
-            my $arg = ($4 eq '') ? undef : $4;
+            my $arg = ($4 eq '') ? undef : substr($4, 1);  # drop the '?'
 
             $host =~ tr/A-Z/a-z/;   # lowercase it.
             $path =~ s#//#/#g;  # turn 'foo//bar' into 'foo/bar'.
@@ -377,7 +376,7 @@ sub gemini_mainline {
                 $ENV{'GEMINIHOST'} = $host;
                 $ENV{'GEMINIPATH'} = $path;
                 if (defined $arg) { $ENV{'GEMINIARG'} = $arg; } else { delete $ENV{'GEMINIARG'}; }
-                $ENV{'GEMINIREQ'} = $request_string;
+                $ENV{'GEMINIREQ'} = $stripped_request_string;
                 $ENV{'GEMINIREMOTEIP'} = $ENV{'TCPREMOTEIP'};
                 $ENV{'ICCULUSGEMINIVERSION'} = $version;
 

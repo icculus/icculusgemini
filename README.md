@@ -81,9 +81,10 @@ These environment variables set for the handler program:
   the default port and doesn't need to be specified in URIs.
 - `GEMINIPROTOCOL`: This is always "gemini" at the moment.
 - `GEMINIPATH`: the path requested by the client.
-- `GEMINIARG`: If the request had a '?' argument, it will be here. If no arg
-  was specified by the client, this environment variable will not be set.
-- `GEMINIREQ`: The actual request string sent by the client, including the
+- `GEMINIARG`: If the request had a '?' argument, it will be here, without the
+  leading '?' character. If no arg was specified by the client, this
+  environment variable will not be set.
+- `GEMINIREQ`: The actual request string sent by the client, without the
   trailing CRLF bytes.
 - `GEMINIREMOTEIP`: The client's IP address. If running from actual stdin and
   not a socket at all, this will be 'localhost'.
