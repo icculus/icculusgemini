@@ -47,10 +47,28 @@ what content to serve:
   Apache does for web requests.
 - If it's a file, and the file is _NOT_ marked executable, it will serve it
   with a reasonable mime-type.
-- If it's a file, and the file is marked executable, it will run it.
+- If it's a file, and the file is marked executable, it will run it instead
+  of serving it, and serve its output as the content.
 
 
 ## Programs
+
+The server will report their mimetype based on the file extension, so that
+the program should just send literally the content to stdout and terminate
+when done. So an executable file named "x.jpg" should output a single JPEG
+image and nothing else; the server will report the success header and the
+mimetype ("image/jpg") before handing off to the program.
+
+If the program does not have an extension, it _MUST_ start by outputting:
+
+```
+mime/type\r\n
+```
+
+(that is: a string of the mime type to be served, then a carriage return and
+line feed character.)
+
+After that, the output should be the content to be served, as usual.
 
 These environment variables set for the handler program:
 

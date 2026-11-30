@@ -8,6 +8,6 @@
 #  This file written by Ryan C. Gordon.
 #
 #-----------------------------------------------------------------------------
-echo -n $'20 text/plain\r\n'
+echo -n $'text/plain\r\n'
 /usr/games/fortune
 

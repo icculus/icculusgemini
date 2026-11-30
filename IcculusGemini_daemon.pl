@@ -99,7 +99,7 @@ my $use_syslog = $daemonize;
 #-----------------------------------------------------------------------------#
 
 
-my $version = '0.0.1';
+my $version = '0.0.2';
 
 # This is the maximum size, in bytes, that a Gemini request can be. This is
 #  to prevent malicious Gemini clients from trying to fill all of system
@@ -192,18 +192,11 @@ sub reply_not_found {
     return reply_string($socket_out, 51, $msg, 1);
 }
 
-sub serve_static_file {
-    use File::Copy;
-
-    my $socket_out = shift;
-    my $path = shift;
-    if (!open(FH, '<', $path)) {
-        return reply_server_failure($socket_out, "Failed to open file, try again later?");
-    }
+sub calculate_mimetype {
+    my $ext = shift;
 
     my $mimetype = undef;
-    if ($path =~ /\.(.*?)\Z/) {
-        my $ext = $1;
+    if (defined $ext) {
         $ext =~ tr/A-Z/a-z/;
         if (($ext eq 'gmi') || ($ext eq 'gemini')) {  # probably not in /etc/mime.types, just pick it directly, since it's crucial.
             $mimetype = 'text/gemini';
@@ -228,7 +221,24 @@ sub serve_static_file {
         }
     }
     $mimetype = 'application/octet-stream' if not defined $mimetype;  # uhhh...bad default?
+    return $mimetype;
+}
 
+sub serve_static_file {
+    use File::Copy;
+
+    my $socket_out = shift;
+    my $path = shift;
+    if (!open(FH, '<', $path)) {
+        return reply_server_failure($socket_out, "Failed to open file, try again later?");
+    }
+
+    my $ext = undef;
+    if ($path =~ /\.(.*?)\Z/) {
+        $ext = $1;
+    }
+
+    my $mimetype = calculate_mimetype($ext);
     print $socket_out "20 $mimetype\r\n";
     copy(\*FH, $socket_out);
     close(FH);
@@ -370,7 +380,16 @@ sub gemini_mainline {
                 $ENV{'GEMINIREQ'} = $request_string;
                 $ENV{'GEMINIREMOTEIP'} = $ENV{'TCPREMOTEIP'};
                 $ENV{'ICCULUSGEMINIVERSION'} = $version;
+
                 if (open(my $ph, '-|', $fspath)) {
+                    my $mimetype = undef;
+                    if ($fspath =~ /\.(.*?)\Z/) {
+                        $mimetype = calculate_mimetype($1);
+                    }
+
+                    # if no extension, we expect the program to report the mimetype.
+                    my $response = (defined $mimetype) ? "20 $mimetype\r\n" : '20 ';
+                    print $socket_out $response;
                     while (<$ph>) {
                         print $socket_out $_;
                     }

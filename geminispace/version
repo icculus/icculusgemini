@@ -8,7 +8,7 @@
 #  This file written by Ryan C. Gordon.
 #
 #-----------------------------------------------------------------------------
-echo -n $'20 text/gemini\r\n'
+echo -n $'text/gemini\r\n'
 echo "# IcculusGemini"
 echo ""
 echo "This is IcculusGemini server $ICCULUSGEMINIVERSION"
