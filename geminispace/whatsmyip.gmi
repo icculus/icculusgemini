@@ -8,6 +8,7 @@
 #  This file written by Ryan C. Gordon.
 #
 #-----------------------------------------------------------------------------
-echo -n $'text/plain\r\n'
+echo "# What's my IP?"
+echo ""
 echo "Your IP address is: $GEMINIREMOTEIP"
 
