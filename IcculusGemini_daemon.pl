@@ -328,15 +328,16 @@ sub gemini_mainline {
 
         log_info($syslog_text);
 
-        if ($request_string =~ /\A(.*?)\:\/\/(.*?)\/(.*?)(\?.*|)\r\n\Z/) {
+        if ($request_string =~ /\A(.*?)\:\/\/(.*?)(\/.*?|)(\?.*|)\r\n\Z/) {
             my $protocol = $1;
             my $host = $2;
             my $path = unescape_uri($3);
             my $arg = ($4 eq '') ? undef : substr($4, 1);  # drop the '?'
 
             $host =~ tr/A-Z/a-z/;   # lowercase it.
+            $path =~ s#\A/+##;  # turn '/foo/bar' into 'foo/bar'.
             $path =~ s#//#/#g;  # turn 'foo//bar' into 'foo/bar'.
-            $path =~ s#/\Z##;  # turn 'foo/bar/' into 'foo/bar'.
+            $path =~ s#/+\Z##;  # turn 'foo/bar/' into 'foo/bar'.
 
             my $geminispace = get_geminispace_from_hostname($host);
 
@@ -353,6 +354,7 @@ sub gemini_mainline {
             $arg = unescape_uri($arg) if defined $arg;
 
             my $fspath = "$geminispace/$path";
+            $fspath =~ s#/+\Z##;
             if ( -d $fspath ) {
                 if ( -f "$fspath/index.gemini") {
                     $fspath = "$fspath/index.gemini"
